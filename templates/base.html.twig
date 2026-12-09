@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Covoiturage{% endblock %} · Covoiturage</title>
+        {% block stylesheets %}
+            {# Bootstrap : grille, menu mobile, menu déroulant. Le style vient de theme.css #}
+            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+            <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
+            <link rel="stylesheet" href="{{ asset('css/chat.css') }}">
+        {% endblock %}
+    </head>
+    <body>
+        {% include 'inc/navbar.html.twig' %}
+
+        <main class="site-main shell">
+            {# Messages flash (addFlash dans les controllers) #}
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ type }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
+
+        {# Sections pleine largeur (hors .shell), ex : section ThreeUI #}
+        {% block full_width %}{% endblock %}
+
+        {% include 'inc/footer.html.twig' %}
+
+        {#
+            Notifications de messages (utilisateur connecté) : le script ouvre un flux gRPC
+            EcouterNotifications et affiche une alerte quand un message arrive.
+        #}
+        {% set notif = chat_notifications_config() %}
+        {% if notif %}
+            <div id="notifications" class="toasts" aria-live="polite"
+                 data-url="{{ notif.url }}" data-token="{{ notif.token }}"
+                 data-discussion-url="{{ path('discussion_index') }}/"></div>
+        {% endif %}
+
+        {% block javascripts %}
+            <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+            {% if notif %}
+                <script src="{{ asset('js/chat.js') }}"></script>
+            {% endif %}
+        {% endblock %}
+    </body>
+</html>

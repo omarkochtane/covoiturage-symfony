@@ -1,0 +1,55 @@
+{#
+    Tableau des demandes reçues par le conducteur.
+    Utilisé par la page « Demandes » (avecTrajet: true) et par le détail d'un trajet (avecTrajet: false).
+#}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                {% if avecTrajet %}<th>Trajet</th>{% endif %}
+                <th>Passager</th>
+                <th>Places</th>
+                <th>Demandée le</th>
+                <th>Statut</th>
+                <th class="text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reservation in reservations %}
+                <tr>
+                    {% if avecTrajet %}
+                        <td>
+                            <a href="{{ path('trajet_show', {id: reservation.trajet.id}) }}">
+                                {{ reservation.trajet.villeDepart }} → {{ reservation.trajet.villeArrivee }}
+                            </a>
+                            <div class="small text-muted">{{ reservation.trajet.dateHeure|date('d/m/Y H:i') }}</div>
+                        </td>
+                    {% endif %}
+                    <td>
+                        <span class="personne">{% include 'inc/avatar.html.twig' with {user: reservation.passager} %} {{ reservation.passager.nom }}</span>
+                    </td>
+                    <td>{{ reservation.nbPlaces }}</td>
+                    <td>{{ reservation.dateReservation|date('d/m/Y H:i') }}</td>
+                    <td>{% include 'reservation/_statut.html.twig' with {statut: reservation.statut} %}</td>
+                    <td class="text-right text-nowrap">
+                        {% if reservation.statut == 'en_attente' %}
+                            {# Un formulaire POST par décision ; « retour » = page où revenir ensuite #}
+                            {% for decision in ['accepter', 'refuser'] %}
+                                <form method="post" class="d-inline"
+                                      action="{{ path('reservation_decider', {id: reservation.id, decision: decision}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('decider' ~ reservation.id) }}">
+                                    <input type="hidden" name="retour" value="{{ app.request.pathInfo }}">
+                                    <button class="btn btn-sm {{ decision == 'accepter' ? 'btn-success' : 'btn-outline-danger' }}">
+                                        {{ decision == 'accepter' ? 'Accepter' : 'Refuser' }}
+                                    </button>
+                                </form>
+                            {% endfor %}
+                        {% elseif reservation.isAcceptee %}
+                            <a href="{{ path('discussion_show', {id: reservation.id}) }}" class="btn btn-sm btn-primary">Discuter</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

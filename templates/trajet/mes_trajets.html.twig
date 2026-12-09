@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes trajets{% endblock %}
+
+{% block body %}
+{% set actions %}
+    <a href="{{ path('trajet_new') }}" class="btn btn-primary">Publier un trajet</a>
+{% endset %}
+{% include 'inc/page_head.html.twig' with {titre: 'Mes trajets', actions: actions} %}
+
+{% if trajets is empty %}
+    <p class="empty-state">Vous n'avez publié aucun trajet.</p>
+{% else %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Trajet</th>
+                    <th>Date</th>
+                    <th>Prix</th>
+                    <th>Places libres</th>
+                    <th>Demandes</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trajet in trajets %}
+                    {% set passe = trajet.dateHeure < date() %}
+                    <tr class="{{ passe ? 'text-muted' }}">
+                        <td class="cellule-titre">
+                            <a href="{{ path('trajet_show', {id: trajet.id}) }}">{{ trajet.villeDepart }} → {{ trajet.villeArrivee }}</a>
+                            {% if passe %}<span class="badge badge-secondary ml-2">Passé</span>{% endif %}
+                        </td>
+                        <td class="mono">{{ trajet.dateHeure|date('d/m/Y H:i') }}</td>
+                        <td>{{ trajet.prix|number_format(3, ',', ' ') }} DT</td>
+                        <td>{{ trajet.placesDisponibles }}</td>
+                        <td>{{ trajet.reservations|length }}</td>
+                        <td class="text-right text-nowrap">
+                            <a href="{{ path('trajet_edit', {id: trajet.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                            <form method="post" action="{{ path('trajet_delete', {id: trajet.id}) }}" class="d-inline"
+                                  onsubmit="return confirm('Supprimer ce trajet et ses réservations ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-trajet' ~ trajet.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

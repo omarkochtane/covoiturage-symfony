@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{# Formulaire commun : « Ajouter une voiture » et « Modifier la voiture » #}
+{% block title %}{{ titre }}{% endblock %}
+
+{% block body %}
+{% include 'inc/page_head.html.twig' with {titre: titre, retour: {url: path('voiture_index'), texte: 'Mes voitures'}} %}
+
+<div class="auth-panel auth-centre ml-0">
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="btn btn-primary btn-block mt-3">Enregistrer</button>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

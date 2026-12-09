@@ -1,0 +1,7 @@
+{# Photo de profil, ou initiale si pas de photo. Variables : user, taille ('sm' | 'md' | 'lg') #}
+{% set taille = taille|default('sm') %}
+{% if user.photo %}
+    <img class="avatar avatar-{{ taille }}" src="{{ asset('uploads/avatars/' ~ user.photo) }}" alt="{{ user.nom }}">
+{% else %}
+    <span class="avatar avatar-{{ taille }}" aria-hidden="true">{{ user.nom|slice(0, 1)|upper }}</span>
+{% endif %}

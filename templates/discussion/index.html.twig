@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block body %}
+{% include 'inc/page_head.html.twig' with {titre: 'Messages'} %}
+
+{% if discussions is empty %}
+    <p class="empty-state">Aucune discussion. Une discussion s'ouvre quand une réservation est acceptée.</p>
+{% else %}
+    <ul class="discussions">
+        {% for d in discussions %}
+            {# data-reservation : permet à chat.js de mettre la ligne à jour quand un message arrive #}
+            <li>
+                <a href="{{ path('discussion_show', {id: d.reservation.id}) }}" class="discussion {{ d.nonLus ? 'a-lire' }}"
+                   data-reservation="{{ d.reservation.id }}">
+                    {% include 'inc/avatar.html.twig' with {user: d.interlocuteur, taille: 'md'} %}
+                    <div class="discussion-texte">
+                        <div class="discussion-titre">
+                            <strong>{{ d.interlocuteur.nom }}</strong>
+                            <span class="mono">{{ d.trajet.villeDepart }} → {{ d.trajet.villeArrivee }} · {{ d.trajet.dateHeure|date('d/m') }}</span>
+                        </div>
+                        <div class="discussion-apercu">
+                            {% if d.dernier %}
+                                {{ d.dernier.auteur == app.user ? 'Vous : ' }}
+                                {{ d.dernier.image and not d.dernier.contenu ? '📷 Photo' : d.dernier.contenu|slice(0, 70) ~ (d.dernier.contenu|length > 70 ? '…') }}
+                            {% else %}
+                                <em>Pas encore de message</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="pastille" {{ d.nonLus == 0 ? 'hidden' }}>{{ d.nonLus }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+{# ---------- Titre + recherche (GET, accessible à tous) ---------- #}
+<section class="hero">
+    <h1 class="display">Voyagez ensemble.<br><em>Payez moins.</em></h1>
+
+    <form method="get" action="{{ path('app_home') }}" class="form-row align-items-end">
+        <div class="col-md-4 mb-3">
+            <label for="depart">Départ</label>
+            <input type="text" id="depart" name="depart" value="{{ recherche.depart }}" class="form-control line-field" placeholder="Tunis">
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="arrivee">Arrivée</label>
+            <input type="text" id="arrivee" name="arrivee" value="{{ recherche.arrivee }}" class="form-control line-field" placeholder="Sousse">
+        </div>
+        <div class="col-md-2 mb-3">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" value="{{ recherche.date }}" class="form-control line-field">
+        </div>
+        <div class="col-md-2 mb-3">
+            <button type="submit" class="btn btn-primary btn-block">Rechercher</button>
+        </div>
+    </form>
+
+    {% if not app.user %}
+        <p class="text-muted mt-3 mb-0">
+            <a href="{{ path('app_login') }}">Connectez-vous</a> ou
+            <a href="{{ path('app_register') }}">créez un compte</a> pour réserver ou publier un trajet.
+        </p>
+    {% endif %}
+</section>
+
+{# ---------- Liste des trajets à venir ---------- #}
+<section>
+    <div class="liste-titre">
+        <h2>{{ trajets|length }} trajet{{ trajets|length > 1 ? 's' }} à venir</h2>
+        {% if recherche.depart or recherche.arrivee or recherche.date %}
+            <a href="{{ path('app_home') }}">Effacer la recherche</a>
+        {% endif %}
+    </div>
+
+    {% if trajets is empty %}
+        <p class="empty-state">Aucun trajet ne correspond à votre recherche.</p>
+    {% else %}
+        <div class="ride-list">
+            {% for trajet in trajets %}
+                <a class="ride" href="{{ path('trajet_show', {id: trajet.id}) }}">
+                    <span class="ride-when">
+                        <strong>{{ trajet.dateHeure|date('d/m') }}</strong>
+                        {{ trajet.dateHeure|date('H:i') }}
+                    </span>
+                    <span class="ride-route">
+                        {{ trajet.villeDepart }}<span class="to">→</span>{{ trajet.villeArrivee }}
+                    </span>
+                    <span class="ride-meta">{{ trajet.conducteur.nom }} · {{ trajet.voiture.marque }} {{ trajet.voiture.modele }}</span>
+                    <span class="ride-price">
+                        {{ trajet.prix|number_format(3, ',', ' ') }} DT
+                        <small>{{ trajet.placesDisponibles }} place{{ trajet.placesDisponibles > 1 ? 's' }}</small>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{# ---------- « Comment ça marche » : section animée ThreeUI (pleine largeur) ---------- #}
+{% block full_width %}
+    {# Section animée ThreeUI (composant tiers) retirée de la version publiée #}
+{% endblock %}

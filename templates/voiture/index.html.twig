@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes voitures{% endblock %}
+
+{% block body %}
+{% set actions %}
+    <a href="{{ path('voiture_new') }}" class="btn btn-primary">Ajouter une voiture</a>
+{% endset %}
+{% include 'inc/page_head.html.twig' with {titre: 'Mes voitures', actions: actions} %}
+
+{% if voitures is empty %}
+    <p class="empty-state">Ajoutez une voiture pour pouvoir publier un trajet.</p>
+{% else %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Voiture</th>
+                    <th>Matricule</th>
+                    <th>Places</th>
+                    <th>Trajets</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for voiture in voitures %}
+                    <tr>
+                        <td class="cellule-titre">{{ voiture.marque }} {{ voiture.modele }}</td>
+                        <td class="mono">{{ voiture.matricule }}</td>
+                        <td>{{ voiture.nbPlaces }}</td>
+                        <td>{{ voiture.trajets|length }}</td>
+                        <td class="text-right text-nowrap">
+                            <a href="{{ path('voiture_edit', {id: voiture.id}) }}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                            <form method="post" action="{{ path('voiture_delete', {id: voiture.id}) }}" class="d-inline"
+                                  onsubmit="return confirm('Supprimer cette voiture ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-voiture' ~ voiture.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

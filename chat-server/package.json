@@ -1,0 +1,26 @@
+{
+  "name": "covoiturage-chat-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serveur gRPC du chat passager / conducteur",
+  "type": "module",
+  "scripts": {
+    "generate": "buf generate",
+    "build:client": "esbuild client/chat.js --bundle --minify --format=iife --outfile=../public/js/chat.js",
+    "build": "npm run generate && npm run build:client",
+    "start": "node --env-file=.env src/server.js",
+    "test:client": "node --env-file=.env src/client-test.js"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.17.0",
+    "@connectrpc/connect": "^2.3.0",
+    "@connectrpc/connect-node": "^2.3.0",
+    "@connectrpc/connect-web": "^2.3.0",
+    "mysql2": "^3.24.6"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "^1.75.0",
+    "@bufbuild/protoc-gen-es": "^2.17.0",
+    "esbuild": "^0.28.2"
+  }
+}

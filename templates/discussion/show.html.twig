@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Discussion avec {{ interlocuteur.nom }}{% endblock %}
+
+{% block body %}
+{% include 'inc/page_head.html.twig' with {
+    titre: interlocuteur.nom,
+    retour: {url: path('discussion_index'), texte: 'Messages'},
+    sousTitre: trajet.villeDepart ~ ' → ' ~ trajet.villeArrivee ~ ' · ' ~ trajet.dateHeure|date('d/m/Y à H:i')
+        ~ (interlocuteur.telephone ? ' · Tél. ' ~ interlocuteur.telephone : '')
+} %}
+
+{#
+    Tout le chat est géré par public/js/chat.js (gRPC-Web) avec ces données :
+    adresse du serveur Node.js, jeton signé par Symfony, réservation, utilisateur connecté.
+#}
+<section id="chat" class="chat"
+         data-url="{{ chatUrl }}"
+         data-token="{{ chatToken }}"
+         data-reservation="{{ reservation.id }}"
+         data-moi="{{ app.user.id }}">
+    <header class="chat-head">
+        <span class="chat-etat mono" data-etat="connexion">Connexion…</span>
+    </header>
+
+    <ol class="chat-messages" aria-live="polite">
+        <li class="chat-vide mono">Chargement des messages…</li>
+    </ol>
+
+    {# Aperçu de la photo choisie, avant l'envoi #}
+    <div class="chat-apercu" hidden>
+        <img alt="Image à envoyer">
+        <button type="button" class="btn btn-link btn-sm" data-retirer-image>Retirer</button>
+    </div>
+
+    <form class="chat-form" autocomplete="off">
+        <label class="btn btn-outline-secondary chat-photo mb-0" title="Envoyer une photo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span class="sr-only">Envoyer une photo</span>
+            <input type="file" accept="image/*" hidden data-image>
+        </label>
+        <label for="chat-contenu" class="sr-only">Votre message</label>
+        <input id="chat-contenu" name="contenu" class="form-control" maxlength="1000" placeholder="Votre message…">
+        <button class="btn btn-primary" type="submit">Envoyer</button>
+    </form>
+    <p class="chat-erreur" role="alert" hidden></p>
+</section>
+{% endblock %}

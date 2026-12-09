@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+{% set user = app.user %}
+{% include 'inc/page_head.html.twig' with {titre: 'Mon profil'} %}
+
+<div class="profil">
+    {# ---------- Photo de profil ---------- #}
+    <div class="photo-profil">
+        {% include 'inc/avatar.html.twig' with {user: user, taille: 'lg'} %}
+        <div class="flex-grow-1">
+            {{ form_start(photoForm, {attr: {id: 'form-photo'}}) }}
+                {{ form_row(photoForm.photo) }}
+                <button class="btn btn-primary btn-sm">Enregistrer la photo</button>
+            {{ form_end(photoForm) }}
+            {% if user.photo %}
+                <form method="post" action="{{ path('app_profil_photo_supprimer') }}" class="mt-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('supprimer-photo') }}">
+                    <button class="btn btn-link btn-sm px-0 text-muted">Supprimer la photo</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ---------- Informations du compte ---------- #}
+    <dl class="spec-list">
+        <div><dt>Nom</dt><dd>{{ user.nom }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>Téléphone</dt><dd>{{ user.telephone ?: '—' }}</dd></div>
+        <div>
+            <dt>Profil</dt>
+            <dd>
+                {% if is_granted('ROLE_CONDUCTEUR') %}<span class="badge badge-primary">Conducteur</span>{% endif %}
+                {% if is_granted('ROLE_PASSAGER') %}<span class="badge badge-info">Passager</span>{% endif %}
+            </dd>
+        </div>
+    </dl>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // PHP refuse les fichiers de plus de 2 Mo : on réduit la photo dans le navigateur avant l'envoi.
+        document.querySelector('#form-photo input[type=file]').addEventListener('change', async function () {
+            const fichier = this.files[0];
+            if (!fichier || !fichier.type.startsWith('image/') || fichier.type === 'image/gif') return;
+            try {
+                const image = await createImageBitmap(fichier);
+                const echelle = Math.min(1, 1024 / Math.max(image.width, image.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(image.width * echelle);
+                canvas.height = Math.round(image.height * echelle);
+                canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.88));
+                const transfert = new DataTransfer();
+                transfert.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+                this.files = transfert.files;
+                this.parentNode.querySelector('.custom-file-label').textContent = fichier.name;
+            } catch (e) { /* navigateur ancien : le fichier est envoyé tel quel */ }
+        });
+    </script>
+{% endblock %}

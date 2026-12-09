@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{# Formulaire commun : « Publier un trajet » et « Modifier le trajet » #}
+{% block title %}{{ titre }}{% endblock %}
+
+{% block body %}
+{% include 'inc/page_head.html.twig' with {titre: titre, retour: {url: path('trajet_mes'), texte: 'Mes trajets'}} %}
+
+{{ form_start(form) }}
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="form-row">
+                <div class="col-md-6">{{ form_row(form.villeDepart) }}</div>
+                <div class="col-md-6">{{ form_row(form.villeArrivee) }}</div>
+            </div>
+            <div class="form-row">
+                <div class="col-md-6">{{ form_row(form.dateHeure) }}</div>
+                <div class="col-md-6">{{ form_row(form.voiture) }}</div>
+            </div>
+            {{ form_row(form.description) }}
+        </div>
+        <div class="col-lg-4 offset-lg-1">
+            <div class="auth-panel">
+                {{ form_row(form.prix) }}
+                {{ form_row(form.placesDisponibles) }}
+                <button type="submit" class="btn btn-primary btn-block mt-3">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+{{ form_end(form) }}
+{% endblock %}

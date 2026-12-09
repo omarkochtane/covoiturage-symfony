@@ -1,0 +1,78 @@
+{#
+    Barre de navigation : chaque page n'apparaît qu'une seule fois.
+      - liens principaux selon le rôle (passager / conducteur)
+      - menu du compte : profil, voitures, déconnexion
+#}
+{% set route = app.request.attributes.get('_route') %}
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg">
+        <a class="brand" href="{{ path('app_home') }}">
+            <span class="brand-mark" aria-hidden="true"></span> Covoiturage
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav nav-mono ml-lg-5 mr-auto">
+                <li class="nav-item">
+                    <a class="nav-link {{ route == 'app_home' ? 'active' }}" href="{{ path('app_home') }}">Trajets</a>
+                </li>
+                {% if is_granted('ROLE_PASSAGER') %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ route == 'reservation_mes' ? 'active' }}" href="{{ path('reservation_mes') }}">Mes réservations</a>
+                    </li>
+                {% endif %}
+                {% if is_granted('ROLE_CONDUCTEUR') %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ route == 'trajet_mes' ? 'active' }}" href="{{ path('trajet_mes') }}">Mes trajets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ route == 'reservation_demandes' ? 'active' }}" href="{{ path('reservation_demandes') }}">Demandes</a>
+                    </li>
+                {% endif %}
+                {% if app.user %}
+                    {% set nonLus = messages_non_lus() %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ route starts with 'discussion_' ? 'active' }}" href="{{ path('discussion_index') }}">
+                            Messages<span class="pastille" data-non-lus {{ nonLus == 0 ? 'hidden' }}>{{ nonLus }}</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav nav-mono align-items-lg-center">
+                {% if app.user %}
+                    {% if is_granted('ROLE_CONDUCTEUR') %}
+                        <li class="nav-item mr-lg-3">
+                            <a class="btn btn-outline-primary btn-sm my-2 my-lg-0" href="{{ path('trajet_new') }}">Publier un trajet</a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle user-chip" href="#" id="userMenu" role="button"
+                           data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            {% include 'inc/avatar.html.twig' with {user: app.user} %}
+                            {{ app.user.nom }}
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userMenu">
+                            <a class="dropdown-item" href="{{ path('app_profil') }}">Mon profil</a>
+                            {% if is_granted('ROLE_CONDUCTEUR') %}
+                                <a class="dropdown-item" href="{{ path('voiture_index') }}">Mes voitures</a>
+                            {% endif %}
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ path('app_logout') }}">Déconnexion</a>
+                        </div>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ route == 'app_login' ? 'active' }}" href="{{ path('app_login') }}">Connexion</a>
+                    </li>
+                    <li class="nav-item ml-lg-2">
+                        <a class="btn btn-outline-primary btn-sm my-2 my-lg-0" href="{{ path('app_register') }}">Inscription</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+</header>

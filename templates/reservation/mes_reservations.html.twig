@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+{% include 'inc/page_head.html.twig' with {titre: 'Mes réservations'} %}
+
+{% if reservations is empty %}
+    <p class="empty-state">Vous n'avez aucune réservation. <a href="{{ path('app_home') }}">Trouver un trajet</a></p>
+{% else %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Trajet</th>
+                    <th>Conducteur</th>
+                    <th>Places</th>
+                    <th>Total</th>
+                    <th>Statut</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reservation in reservations %}
+                    {% set trajet = reservation.trajet %}
+                    <tr>
+                        <td>
+                            <a href="{{ path('trajet_show', {id: trajet.id}) }}">{{ trajet.villeDepart }} → {{ trajet.villeArrivee }}</a>
+                            <div class="small text-muted">{{ trajet.dateHeure|date('d/m/Y H:i') }}</div>
+                        </td>
+                        <td>
+                            <span class="personne">{% include 'inc/avatar.html.twig' with {user: trajet.conducteur} %} {{ trajet.conducteur.nom }}</span>
+                        </td>
+                        <td>{{ reservation.nbPlaces }}</td>
+                        <td>{{ (trajet.prix * reservation.nbPlaces)|number_format(3, ',', ' ') }} DT</td>
+                        <td>{% include 'reservation/_statut.html.twig' with {statut: reservation.statut} %}</td>
+                        <td class="text-right text-nowrap">
+                            {# Discussion : seulement quand le conducteur a accepté #}
+                            {% if reservation.isAcceptee %}
+                                <a href="{{ path('discussion_show', {id: reservation.id}) }}" class="btn btn-sm btn-primary">Discuter</a>
+                            {% endif %}
+                            {# Annulation : tant que le trajet n'est pas passé et que la demande n'est pas refusée #}
+                            {% if reservation.statut != 'refusee' and trajet.dateHeure > date() %}
+                                <form method="post" action="{{ path('reservation_annuler', {id: reservation.id}) }}" class="d-inline"
+                                      onsubmit="return confirm('Annuler cette réservation ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ reservation.id) }}">
+                                    <button class="btn btn-sm btn-outline-danger">Annuler</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

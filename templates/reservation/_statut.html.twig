@@ -1,0 +1,8 @@
+{# Badge de statut : {% include 'reservation/_statut.html.twig' with {statut: reservation.statut} %} #}
+{% set badges = {
+    'en_attente': ['warning', 'En attente'],
+    'acceptee':   ['success', 'Acceptée'],
+    'refusee':    ['danger',  'Refusée'],
+} %}
+{% set b = badges[statut] ?? ['secondary', statut] %}
+<span class="badge badge-{{ b[0] }}">{{ b[1] }}</span>

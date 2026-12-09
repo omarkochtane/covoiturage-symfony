@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demandes de réservation{% endblock %}
+
+{% block body %}
+{% include 'inc/page_head.html.twig' with {titre: 'Demandes de réservation'} %}
+
+{% if reservations is empty %}
+    <p class="empty-state">Aucune demande sur vos trajets pour l'instant.</p>
+{% else %}
+    {% include 'reservation/_table_demandes.html.twig' with {reservations: reservations, avecTrajet: true} %}
+{% endif %}
+{% endblock %}

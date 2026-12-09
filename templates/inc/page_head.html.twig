@@ -1,0 +1,20 @@
+{#
+    En-tête commun à toutes les pages : un seul titre, un lien retour et des boutons (optionnels).
+
+    {% include 'inc/page_head.html.twig' with {
+        titre: 'Mes trajets',
+        retour: {url: path('app_home'), texte: 'Tous les trajets'},   (optionnel)
+        sousTitre: 'Tunis → Sousse · 01/12 à 09:45',                  (optionnel)
+        actions: actions                                               (optionnel, HTML déjà rendu)
+    } %}
+#}
+<div class="page-head">
+    {% if retour is defined %}
+        <a class="page-retour" href="{{ retour.url }}">← {{ retour.texte }}</a>
+    {% endif %}
+    <div class="page-head-ligne">
+        <h1>{{ titre }}</h1>
+        {% if actions is defined %}<div class="page-actions">{{ actions|raw }}</div>{% endif %}
+    </div>
+    {% if sousTitre is defined %}<p class="page-sous-titre">{{ sousTitre }}</p>{% endif %}
+</div>

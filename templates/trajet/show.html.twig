@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ trajet.villeDepart }} → {{ trajet.villeArrivee }}{% endblock %}
+
+{% block body %}
+{% set estConducteur = app.user and app.user == trajet.conducteur %}
+{% include 'inc/page_head.html.twig' with {
+    titre: trajet.villeDepart ~ ' → ' ~ trajet.villeArrivee,
+    retour: {url: path('app_home'), texte: 'Tous les trajets'}
+} %}
+
+<div class="row">
+    {# ---------- Détails du trajet (affichés une seule fois) ---------- #}
+    <div class="col-lg-7 mb-5">
+        <dl class="spec-list">
+            <div><dt>Départ</dt><dd>{{ trajet.dateHeure|date('d/m/Y à H:i') }}</dd></div>
+            <div><dt>Prix par place</dt><dd>{{ trajet.prix|number_format(3, ',', ' ') }} DT</dd></div>
+            <div><dt>Places libres</dt><dd>{{ trajet.placesDisponibles }}</dd></div>
+            <div><dt>Voiture</dt><dd>{{ trajet.voiture.marque }} {{ trajet.voiture.modele }}</dd></div>
+            <div>
+                <dt>Conducteur</dt>
+                <dd class="personne">{% include 'inc/avatar.html.twig' with {user: trajet.conducteur, taille: 'md'} %} {{ trajet.conducteur.nom }}</dd>
+            </div>
+            {# Téléphone : seulement pour les utilisateurs connectés #}
+            {% if app.user and trajet.conducteur.telephone %}
+                <div><dt>Téléphone</dt><dd>{{ trajet.conducteur.telephone }}</dd></div>
+            {% endif %}
+            {% if trajet.description %}
+                <div><dt>Note</dt><dd>{{ trajet.description }}</dd></div>
+            {% endif %}
+        </dl>
+    </div>
+
+    {# ---------- Action possible : dépend de qui regarde ---------- #}
+    <div class="col-lg-4 offset-lg-1 mb-5">
+        <div class="auth-panel">
+            {% if not app.user %}
+                <a href="{{ path('app_login', {retour: app.request.pathInfo}) }}" class="btn btn-primary btn-block">Se connecter pour réserver</a>
+
+            {% elseif estConducteur %}
+                <a href="{{ path('trajet_edit', {id: trajet.id}) }}" class="btn btn-outline-secondary btn-block">Modifier</a>
+                <form method="post" action="{{ path('trajet_delete', {id: trajet.id}) }}" class="mt-2"
+                      onsubmit="return confirm('Supprimer ce trajet et ses réservations ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-trajet' ~ trajet.id) }}">
+                    <button class="btn btn-outline-danger btn-block">Supprimer</button>
+                </form>
+
+            {% elseif maReservation %}
+                <p>Votre réservation ({{ maReservation.nbPlaces }} place{{ maReservation.nbPlaces > 1 ? 's' }}) :
+                    {% include 'reservation/_statut.html.twig' with {statut: maReservation.statut} %}</p>
+                {% if maReservation.isAcceptee %}
+                    <a class="btn btn-primary btn-block" href="{{ path('discussion_show', {id: maReservation.id}) }}">Discuter avec le conducteur</a>
+                {% endif %}
+
+            {% elseif estPasse %}
+                <p class="mb-0">Ce trajet est passé.</p>
+
+            {% elseif not is_granted('ROLE_PASSAGER') %}
+                <p class="mb-0">Votre compte est uniquement conducteur : il ne peut pas réserver.</p>
+
+            {% elseif trajet.placesDisponibles < 1 %}
+                <p class="mb-0">Complet.</p>
+
+            {% else %}
+                <form method="post" action="{{ path('reservation_new', {id: trajet.id}) }}">
+                    <div class="form-group">
+                        <label for="nbPlaces">Nombre de places</label>
+                        <select name="nbPlaces" id="nbPlaces" class="form-control">
+                            {% for n in 1..trajet.placesDisponibles %}
+                                <option value="{{ n }}">{{ n }} — {{ (trajet.prix * n)|number_format(3, ',', ' ') }} DT</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <input type="hidden" name="_token" value="{{ csrf_token('reserver' ~ trajet.id) }}">
+                    <button class="btn btn-primary btn-block">Réserver</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{# ---------- Le conducteur voit les demandes reçues pour ce trajet ---------- #}
+{% if estConducteur %}
+    <h2 class="titre-section">Demandes ({{ trajet.reservations|length }})</h2>
+    {% if trajet.reservations is empty %}
+        <p class="empty-state">Aucune demande pour l'instant.</p>
+    {% else %}
+        {% include 'reservation/_table_demandes.html.twig' with {reservations: trajet.reservations, avecTrajet: false} %}
+    {% endif %}
+{% endif %}
+{% endblock %}

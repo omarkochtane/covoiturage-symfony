@@ -1,0 +1,53 @@
+security:
+    # Comment les mots de passe sont hashés ("auto" = bcrypt ou argon2 selon PHP)
+    encoders:
+        App\Entity\User:
+            algorithm: auto
+
+    # D'où viennent les utilisateurs : de la table "user", identifiés par leur email
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        main:
+            anonymous: lazy
+            provider: app_user_provider
+
+            # Formulaire de connexion géré par Symfony :
+            # GET /login affiche le formulaire (SecurityController::login),
+            # POST /login est intercepté par le firewall qui vérifie email + mot de passe.
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                username_parameter: email
+                password_parameter: password
+                csrf_token_generator: security.csrf.token_manager
+                default_target_path: app_home
+
+            logout:
+                path: app_logout
+                target: app_home
+
+    # Contrôle d'accès : seule la première règle qui correspond est utilisée.
+    # PUBLIC (pas de règle) : accueil "/", recherche, détail "/trajet/{id}", login, inscription.
+    # Tout le reste (actions) demande d'être connecté :
+    access_control:
+        - { path: ^/profil, roles: ROLE_USER }
+        # gestion des trajets et des voitures : conducteurs seulement
+        - { path: ^/trajet/(new|mes-trajets), roles: ROLE_CONDUCTEUR }
+        - { path: ^/trajet/\d+/(edit|delete), roles: ROLE_CONDUCTEUR }
+        - { path: ^/voiture, roles: ROLE_CONDUCTEUR }
+        # demandes reçues + accepter/refuser : conducteurs
+        - { path: ^/reservation/demandes, roles: ROLE_CONDUCTEUR }
+        - { path: ^/reservation/\d+/(accepter|refuser), roles: ROLE_CONDUCTEUR }
+        # réserver, mes réservations, annuler : passagers
+        - { path: ^/trajet/\d+/reserver, roles: ROLE_PASSAGER }
+        - { path: ^/reservation, roles: ROLE_PASSAGER }
+        # messages (chat gRPC) : tout utilisateur connecté
+        - { path: ^/discussion, roles: ROLE_USER }

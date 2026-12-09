@@ -1,0 +1,7 @@
+framework:
+    # Site en français : messages d'erreur (login, validation) traduits automatiquement
+    default_locale: fr
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        fallbacks:
+            - en
